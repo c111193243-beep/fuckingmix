@@ -14,11 +14,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.patrick.core.FatigueLevel
-import com.patrick.ui.camera.CameraPreview
+import com.patrick.ui.fatigue.FatigueViewModel
 import com.patrick.ui.fatigue.FatigueAlertDialog
 import com.patrick.ui.fatigue.FatigueCalibrationOverlay
 import com.patrick.ui.fatigue.FatigueStatusBar
 import com.patrick.ui.navigation.DrowsyGuardDrawer
+import com.patrick.ui.camera.CameraPreview
+
+
 import kotlinx.coroutines.launch
 
 /**

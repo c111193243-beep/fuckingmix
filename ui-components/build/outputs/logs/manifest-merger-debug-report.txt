@@ -1,16 +1,16 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml:2:13-83
-INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml:2:13-83
+ADDED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml:2:13-83
+INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml:2:13-83
 	package
-		INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml
+		INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml
 	xmlns:android
-		ADDED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml:2:23-81
+		ADDED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml:2:23-81
 uses-sdk
-INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml reason: use-sdk injection requested
-INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml
-INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml
+INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml reason: use-sdk injection requested
+INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml
+INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml
 	android:targetSdkVersion
-		INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml
+		INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml
 	android:minSdkVersion
-		INJECTED from /Users/xuzhehao/AndroidStudioProjects/DrowsyGuard/ui-components/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest14343941437447070185.xml
+		INJECTED from C:\Users\cs990\AndroidStudioProjects\DrowsyGuard\ui-components\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest3148589303181763775.xml

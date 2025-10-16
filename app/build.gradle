@@ -82,6 +82,12 @@ project.ext.ASSET_DIR = projectDir.toString() + '/src/main/assets'
 apply from: 'download_tasks.gradle'
 
 dependencies {
+
+    // Room（本地資料庫）
+    implementation libs.room.runtime
+    kapt libs.room.compiler
+    implementation libs.room.ktx
+
     // 使用版本目錄
     implementation libs.bundles.androidx
     implementation libs.bundles.lifecycle
@@ -118,4 +124,6 @@ dependencies {
     androidTestImplementation libs.androidx.compose.ui.test.junit4
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.androidx.compose.ui.test.manifest
+
+    kapt libs.room.compiler   // ← 確保有這行
 }

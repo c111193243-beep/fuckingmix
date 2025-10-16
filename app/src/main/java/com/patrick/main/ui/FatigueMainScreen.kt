@@ -2,40 +2,12 @@ package com.patrick.main.ui
 
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.*
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,280 +15,169 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.SharedFlow
+import com.patrick.core.FatigueLevel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FatigueMainScreen(
-    fatigueLevel: com.patrick.core.FatigueLevel,
+    fatigueLevel: FatigueLevel,
     calibrationProgress: Int,
     isCalibrating: Boolean,
     showFatigueDialog: Boolean,
-    previewView: androidx.camera.view.PreviewView,
+    previewView: PreviewView,
     statusText: String = "持續偵測中…",
     onUserAcknowledged: () -> Unit = {},
     onUserRequestedRest: () -> Unit = {},
-    uiEvent: kotlinx.coroutines.flow.SharedFlow<com.patrick.ui.fatigue.FatigueViewModel.FatigueUiEvent>? = null,
-    // 新增的數據參數
+    // 事件可保留（不以它控制對話框開關）
+    uiEvent: SharedFlow<Any>? = null,
+
+    // 額外數據
     blinkFrequency: Int = 0,
     yawnCount: Int = 0,
     eyeClosureDuration: Long = 0L,
+
+    // 中央「加分器」分數（0~100）
+    fatigueScore: Int = 0,
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
-    var selectedItem by remember { mutableStateOf(0) }
-    var showDialog by remember { mutableStateOf(false) }
-    var dialogType by remember { mutableStateOf<com.patrick.ui.fatigue.FatigueViewModel.FatigueUiEvent?>(null) }
+    val rememberedPreview = remember(previewView) { previewView }
 
-    // 收集一次性事件流，決定是否顯示 Dialog
-    if (uiEvent != null) {
-        LaunchedEffect(uiEvent) {
-            uiEvent.collectLatest { event ->
-                when (event) {
-                    is com.patrick.ui.fatigue.FatigueViewModel.FatigueUiEvent.ShowWarningDialog -> {
-                        dialogType = event
-                        showDialog = true
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = { /* 抽屜內容略 */ },
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = getStatusTextColor(fatigueLevel, isCalibrating),
+                        )
+                    },
+                    navigationIcon = { Text("☰", style = MaterialTheme.typography.titleLarge) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
+                    ),
+                )
+            },
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    // 相機預覽
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .padding(top = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AndroidView(
+                            factory = { rememberedPreview },
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     }
-                    is com.patrick.ui.fatigue.FatigueViewModel.FatigueUiEvent.ShowNoticeDialog -> {
-                        dialogType = event
-                        showDialog = true
+
+                    // 底部統計
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        // ✅ 中央加分器的顏色依「分數」決定
+                        FatigueScoreIndicator(score = fatigueScore)
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // ✅ 統計文字採用中性色，不再依條件變色
+                        DetectionStats(
+                            blinkFrequency = blinkFrequency,
+                            yawnCount = yawnCount,
+                            eyeClosureDuration = eyeClosureDuration,
+                            isCalibrating = isCalibrating,
+                            calibrationProgress = calibrationProgress,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
+                }
+
+                // 疲勞提醒橫幅（非 NORMAL 且非校正時）
+                if (fatigueLevel != FatigueLevel.NORMAL && !isCalibrating) {
+                    FatigueAlertBanner(fatigueLevel)
+                }
+
+                // 只用 ViewModel 的 showFatigueDialog 控制 AlertDialog
+                if (showFatigueDialog) {
+                    LocalFatigueAlertDialog(
+                        fatigueLevel = fatigueLevel,
+                        onUserAcknowledged = onUserAcknowledged,
+                        onUserRequestedRest = onUserRequestedRest,
+                    )
                 }
             }
         }
     }
-
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            FatigueDrawerContent(
-                selectedItem = selectedItem,
-                onItemSelected = { item ->
-                    selectedItem = item
-                    scope.launch { drawerState.close() }
-                },
-            )
-        },
-    ) {
-        Scaffold(
-            topBar = {
-                FatigueTopAppBar(
-                    statusText = statusText,
-                    fatigueLevel = fatigueLevel,
-                    isCalibrating = isCalibrating,
-                    onMenuClick = { scope.launch { drawerState.open() } },
-                )
-            },
-        ) { paddingValues ->
-            FatigueMainContent(
-                paddingValues = paddingValues,
-                previewView = previewView,
-                fatigueLevel = fatigueLevel,
-                calibrationProgress = calibrationProgress,
-                isCalibrating = isCalibrating,
-                showFatigueDialog = showFatigueDialog,
-                onUserAcknowledged = onUserAcknowledged,
-                onUserRequestedRest = onUserRequestedRest,
-                blinkFrequency = blinkFrequency,
-                yawnCount = yawnCount,
-                eyeClosureDuration = eyeClosureDuration,
-            )
-            // 疲勞警告對話框
-            if (showFatigueDialog) {
-                com.patrick.ui.fatigue.FatigueAlertDialog(
-                    fatigueLevel = fatigueLevel,
-                    onAcknowledged = onUserAcknowledged,
-                    onRequestRest = onUserRequestedRest,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FatigueDrawerContent(
-    selectedItem: Int,
-    onItemSelected: (Int) -> Unit,
-) {
-    ModalDrawerSheet {
-        Spacer(modifier = Modifier.padding(12.dp))
-        Text(
-            "DrowsyGuard",
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Spacer(modifier = Modifier.padding(12.dp))
-
-        val drawerItems =
-            listOf(
-                "📷" to "疲勞偵測",
-                "📁" to "歷史記錄",
-                "⚙️" to "設定",
-                "👤" to "帳號",
-            )
-
-        drawerItems.forEachIndexed { index, (icon, label) ->
-            NavigationDrawerItem(
-                icon = { Text(icon) },
-                label = { Text(label) },
-                selected = selectedItem == index,
-                onClick = { onItemSelected(index) },
-                modifier = Modifier.padding(horizontal = 12.dp),
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FatigueTopAppBar(
-    statusText: String,
-    fatigueLevel: com.patrick.core.FatigueLevel,
-    isCalibrating: Boolean,
-    onMenuClick: () -> Unit,
-) {
-    TopAppBar(
-        title = {
-            Text(
-                text = statusText,
-                style = MaterialTheme.typography.titleMedium,
-                color = getStatusTextColor(fatigueLevel, isCalibrating),
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = onMenuClick) {
-                Text("☰", style = MaterialTheme.typography.titleLarge)
-            }
-        },
-        colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
-            ),
-    )
 }
 
 @Composable
 private fun getStatusTextColor(
-    fatigueLevel: com.patrick.core.FatigueLevel,
+    fatigueLevel: FatigueLevel,
     isCalibrating: Boolean,
-): Color {
-    return when {
-        isCalibrating -> MaterialTheme.colorScheme.primary
-        fatigueLevel == com.patrick.core.FatigueLevel.NORMAL -> MaterialTheme.colorScheme.onSurface
-        fatigueLevel == com.patrick.core.FatigueLevel.NOTICE -> Color(0xFFFF9800) // 橙色提醒
-        fatigueLevel == com.patrick.core.FatigueLevel.WARNING -> Color(0xFFF44336) // 紅色警告
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+): Color = when {
+    isCalibrating -> MaterialTheme.colorScheme.primary
+    fatigueLevel == FatigueLevel.NORMAL -> MaterialTheme.colorScheme.onSurface
+    fatigueLevel == FatigueLevel.NOTICE -> Color(0xFFFF9800)
+    fatigueLevel == FatigueLevel.WARNING -> Color(0xFFF44336)
+    else -> MaterialTheme.colorScheme.onSurface
 }
 
+/**
+ * ✅ 顏色由「分數」決定（0–30 綠、31–60 橙、61–100 紅）
+ * 與 FatigueLevel 脫鉤，完全依 score 呈現。
+ */
 @Composable
-private fun FatigueMainContent(
-    paddingValues: androidx.compose.foundation.layout.PaddingValues,
-    previewView: androidx.camera.view.PreviewView,
-    fatigueLevel: com.patrick.core.FatigueLevel,
-    calibrationProgress: Int,
-    isCalibrating: Boolean,
-    showFatigueDialog: Boolean,
-    onUserAcknowledged: () -> Unit,
-    onUserRequestedRest: () -> Unit,
-    blinkFrequency: Int,
-    yawnCount: Int,
-    eyeClosureDuration: Long,
-) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-    ) {
-        // 主要內容佈局
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // 相機預覽區域 - 佔據主要空間，避免與導航欄重疊
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f) // 讓相機畫面佔據主要空間
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .padding(top = 16.dp), // 增加頂部間距，避免與導航欄重疊
-                contentAlignment = Alignment.Center,
-            ) {
-                AndroidView(
-                    factory = { previewView },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-
-            // 數據顯示區域 - 緊湊排列在底部
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // 疲勞等級指示器
-                FatigueLevelIndicator(fatigueLevel)
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // 統計數據
-                DetectionStats(
-                    blinkFrequency = blinkFrequency,
-                    yawnCount = yawnCount,
-                    eyeClosureDuration = eyeClosureDuration,
-                    isCalibrating = isCalibrating,
-                    calibrationProgress = calibrationProgress,
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-        }
-
-        // 疲勞提醒覆蓋層
-        if (fatigueLevel != com.patrick.core.FatigueLevel.NORMAL && !isCalibrating) {
-            FatigueAlertOverlay(fatigueLevel)
-        }
+private fun FatigueScoreIndicator(score: Int) {
+    val safeScore = score.coerceIn(0, 100)
+    val color = when (safeScore) {
+        in 0..30   -> Color(0xFF4CAF50) // 綠
+        in 31..60  -> Color(0xFFFF9800) // 橙
+        else       -> Color(0xFFF44336) // 紅
     }
-}
-
-@Composable
-private fun FatigueLevelIndicator(fatigueLevel: com.patrick.core.FatigueLevel) {
-    val (levelNumber, levelText, backgroundColor) = when (fatigueLevel) {
-        com.patrick.core.FatigueLevel.NORMAL -> Triple(0, "正常", Color.Green)
-        com.patrick.core.FatigueLevel.NOTICE -> Triple(2, "輕度疲勞", Color(0xFFFF9800))
-        com.patrick.core.FatigueLevel.WARNING -> Triple(3, "重度疲勞", Color(0xFFF44336))
+    val label = when (safeScore) {
+        in 0..30   -> "正常"
+        in 31..60  -> "輕度疲勞"
+        else       -> "重度疲勞"
     }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // 圓形指示器
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(120.dp)
                 .clip(CircleShape)
-                .background(backgroundColor),
+                .background(color),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = levelNumber.toString(),
+                text = safeScore.toString(),
                 style = MaterialTheme.typography.displayLarge,
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
             )
         }
-
         Spacer(modifier = Modifier.height(8.dp))
-
-        // 等級文字
         Text(
-            text = levelText,
+            text = label,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Medium,
@@ -324,6 +185,7 @@ private fun FatigueLevelIndicator(fatigueLevel: com.patrick.core.FatigueLevel) {
     }
 }
 
+/** ✅ 改為中性色顯示，不依條件變色 */
 @Composable
 private fun DetectionStats(
     blinkFrequency: Int,
@@ -338,47 +200,40 @@ private fun DetectionStats(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        // 眨眼頻率或校正進度
         if (isCalibrating) {
-            CalibrationStatItem(
-                progress = calibrationProgress,
-                label = "校正中",
-            )
+            CalibrationStatItem(progress = calibrationProgress, label = "校正中")
         } else {
             StatItem(
                 value = "${blinkFrequency}次",
                 label = "眨眼/分鐘",
+                valueColor = MaterialTheme.colorScheme.onSurface,
             )
         }
 
-        // 打哈欠次數
         StatItem(
             value = "${yawnCount}次",
             label = "哈欠/分鐘",
+            valueColor = MaterialTheme.colorScheme.onSurface,
         )
 
-        // 閉眼時間
+        val seconds = eyeClosureDuration / 1000.0
         StatItem(
-            value = "${String.format("%.1f", eyeClosureDuration / 1000.0)}秒",
+            value = String.format("%.1f秒", seconds),
             label = "閉眼時間",
+            valueColor = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
 
 @Composable
-private fun StatItem(
-    value: String,
-    label: String,
-) {
-    FixedHeightStatContainer {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+private fun StatItem(value: String, label: String, valueColor: Color) {
+    Box(modifier = Modifier.height(80.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = valueColor,
             )
             Text(
                 text = label,
@@ -391,35 +246,24 @@ private fun StatItem(
 }
 
 @Composable
-private fun CalibrationStatItem(
-    progress: Int,
-    label: String,
-) {
-    FixedHeightStatContainer {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // 進度條
+private fun CalibrationStatItem(progress: Int, label: String) {
+    Box(modifier = Modifier.height(80.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             LinearProgressIndicator(
-                progress = progress / 100f,
+                progress = (progress / 100f).coerceIn(0f, 1f),
                 modifier = Modifier
                     .height(8.dp)
                     .fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
             )
-            
             Spacer(modifier = Modifier.height(4.dp))
-            
-            // 進度百分比
             Text(
-                text = "${progress}%",
+                text = "${progress.coerceIn(0, 100)}%",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
-            
-            // 標籤
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
@@ -431,142 +275,83 @@ private fun CalibrationStatItem(
 }
 
 @Composable
-private fun FixedHeightStatContainer(
-    content: @Composable () -> Unit,
-) {
-    Box(
-        modifier = Modifier.height(80.dp), // 固定高度，確保所有統計項目佔據相同空間
-        contentAlignment = Alignment.Center,
-    ) {
-        content()
+private fun FatigueAlertBanner(fatigueLevel: FatigueLevel) {
+    val backgroundColor = when (fatigueLevel) {
+        FatigueLevel.NOTICE -> Color(0xFFFFA500).copy(alpha = 0.3f)
+        FatigueLevel.WARNING -> Color(0xFFFF0000).copy(alpha = 0.4f)
+        else -> Color.Transparent
     }
-}
+    val borderColor = when (fatigueLevel) {
+        FatigueLevel.NOTICE -> Color(0xFFFFA500)
+        FatigueLevel.WARNING -> Color(0xFFFF0000)
+        else -> Color.Transparent
+    }
+    val alertText = when (fatigueLevel) {
+        FatigueLevel.NOTICE -> "⚠️ 提醒：偵測到疲勞行為"
+        FatigueLevel.WARNING -> "🚨 警告：請確認您的狀態"
+        else -> ""
+    }
 
-@Composable
-private fun FatigueAlertOverlay(fatigueLevel: com.patrick.core.FatigueLevel) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        val backgroundColor =
-            when (fatigueLevel) {
-                com.patrick.core.FatigueLevel.NOTICE -> Color(0xFFFFA500).copy(alpha = 0.3f) // 橙色半透明
-                com.patrick.core.FatigueLevel.WARNING -> Color(0xFFFF0000).copy(alpha = 0.4f) // 紅色半透明
-                else -> Color.Transparent
-            }
-
-        val borderColor =
-            when (fatigueLevel) {
-                com.patrick.core.FatigueLevel.NOTICE -> Color(0xFFFFA500) // 橙色
-                com.patrick.core.FatigueLevel.WARNING -> Color(0xFFFF0000) // 紅色
-                else -> Color.Transparent
-            }
-
-        val alertText =
-            when (fatigueLevel) {
-                com.patrick.core.FatigueLevel.NOTICE -> "⚠️ 提醒：偵測到疲勞行為"
-                com.patrick.core.FatigueLevel.WARNING -> "🚨 警告：請確認您的狀態"
-                else -> ""
-            }
-
-        if (alertText.isNotEmpty()) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(backgroundColor)
-                        .padding(16.dp),
-            ) {
-                Text(
-                    text = alertText,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
-                    modifier =
-                        Modifier
-                            .background(
-                                borderColor.copy(alpha = 0.8f),
-                                shape = MaterialTheme.shapes.medium,
-                            )
-                            .padding(horizontal = 24.dp, vertical = 12.dp),
-                )
-            }
+    if (alertText.isNotEmpty()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(backgroundColor)
+                .padding(16.dp),
+        ) {
+            Text(
+                text = alertText,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                modifier = Modifier
+                    .background(borderColor.copy(alpha = 0.85f), shape = MaterialTheme.shapes.medium)
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+            )
         }
     }
 }
 
+/** 只負責顯示；關閉邏輯交給 ViewModel */
 @Composable
-private fun FatigueAlertDialog(
-    fatigueLevel: com.patrick.core.FatigueLevel,
+private fun LocalFatigueAlertDialog(
+    fatigueLevel: FatigueLevel,
     onUserAcknowledged: () -> Unit,
     onUserRequestedRest: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        AlertDialog(
-            onDismissRequest = {},
-            title = {
-                Text(
-                    text = getDialogTitle(fatigueLevel),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = getDialogTitleColor(fatigueLevel),
-                )
-            },
-            text = {
-                Text(
-                    text = getDialogMessage(fatigueLevel),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = onUserAcknowledged,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                        ),
-                ) {
-                    Text("我已清醒")
-                }
-            },
-            dismissButton = {
-                Button(
-                    onClick = onUserRequestedRest,
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                        ),
-                ) {
-                    Text("我會找地方休息")
-                }
-            },
-        )
-    }
-}
-
-private fun getDialogTitle(fatigueLevel: com.patrick.core.FatigueLevel): String {
-    return when (fatigueLevel) {
-        com.patrick.core.FatigueLevel.NOTICE -> "疲勞提醒"
-        com.patrick.core.FatigueLevel.WARNING -> "疲勞警告"
-        else -> "疲勞偵測"
-    }
-}
-
-@Composable
-private fun getDialogTitleColor(fatigueLevel: com.patrick.core.FatigueLevel): Color {
-    return when (fatigueLevel) {
-        com.patrick.core.FatigueLevel.NOTICE -> Color(0xFFFF9800)
-        com.patrick.core.FatigueLevel.WARNING -> Color(0xFFF44336)
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-}
-
-private fun getDialogMessage(fatigueLevel: com.patrick.core.FatigueLevel): String {
-    return when (fatigueLevel) {
-        com.patrick.core.FatigueLevel.NOTICE -> "系統偵測到您可能處於疲勞狀態，請注意安全！"
-        com.patrick.core.FatigueLevel.WARNING -> "系統偵測到您處於警告狀態，請立即確認！"
-        else -> "系統偵測中…"
-    }
+    AlertDialog(
+        onDismissRequest = { /* 禁止點外面關閉，交給按鈕 */ },
+        title = {
+            val color = when (fatigueLevel) {
+                FatigueLevel.NOTICE -> Color(0xFFFF9800)
+                FatigueLevel.WARNING -> Color(0xFFF44336)
+                else -> MaterialTheme.colorScheme.onSurface
+            }
+            Text(
+                text = when (fatigueLevel) {
+                    FatigueLevel.NOTICE -> "疲勞提醒"
+                    FatigueLevel.WARNING -> "疲勞警告"
+                    else -> "疲勞偵測"
+                },
+                style = MaterialTheme.typography.headlineSmall,
+                color = color,
+            )
+        },
+        text = {
+            Text(
+                text = when (fatigueLevel) {
+                    FatigueLevel.NOTICE -> "系統偵測到您可能處於疲勞狀態，請注意安全！"
+                    FatigueLevel.WARNING -> "系統偵測到您處於警告狀態，請立即確認！"
+                    else -> "系統偵測中…"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        confirmButton = {
+            Button(onClick = onUserAcknowledged) { Text("我已清醒") }
+        },
+        dismissButton = {
+            Button(onClick = onUserRequestedRest) { Text("我會找地方休息") }
+        },
+    )
 }

@@ -70,4 +70,5 @@ interface FatigueUiCallback {
     fun onCalibrationProgress(progress: Int, currentEar: Float) {}
     fun onCalibrationCompleted(newThreshold: Float, minEar: Float, maxEar: Float, avgEar: Float) {}
     fun setWarningDialogActive(active: Boolean)
+    fun onFatigueScoreUpdated(score: Int, level: FatigueLevel) {}
 }
