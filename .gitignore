@@ -1,15 +1,22 @@
+# Gradle / Build
+.gradle/
+**/build/
+.cxx/
+.externalNativeBuild/
+
+# IDE
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+
+# OS
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+Thumbs.db
+
+# Local config & secrets
 local.properties
+*.jks
+*.keystore
+
+# Misc
+captures/
+
