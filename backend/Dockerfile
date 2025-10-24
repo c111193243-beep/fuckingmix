@@ -1,7 +1,9 @@
+# backend/Dockerfile
 FROM gradle:8.7-jdk21 AS build
 WORKDIR /workspace
 COPY . .
-RUN gradle --no-daemon clean shadowJar
+# 顯示更多日誌，看問題在哪
+RUN gradle --no-daemon --stacktrace --info clean shadowJar
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
