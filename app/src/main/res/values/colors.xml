@@ -1,31 +1,42 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-    ~ Copyright 2023 The TensorFlow Authors. All Rights Reserved.
-    ~
-    ~ Licensed under the Apache License, Version 2.0 (the "License");
-    ~ you may not use this file except in compliance with the License.
-    ~ You may obtain a copy of the License at
-    ~
-    ~       http://www.apache.org/licenses/LICENSE-2.0
-    ~
-    ~ Unless required by applicable law or agreed to in writing, software
-    ~ distributed under the License is distributed on an "AS IS" BASIS,
-    ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    ~ See the License for the specific language governing permissions and
-    ~ limitations under the License.
--->
 <resources>
-    <color name="mp_color_primary">#007F8B</color>
-    <color name="mp_color_primary_variant">#12B5CB</color>
-    <color name="mp_color_primary_dark">#00676D</color>
-    <color name="mp_color_secondary">#FBBC04</color>
-    <color name="mp_color_secondary_variant">#F9AB00</color>
-    <color name="mp_color_error">#B00020</color>
-    <color name="toolbar_background">#E0E0E0</color>
-    <color name="ic_launcher_background">#FFFFFF</color>
-    <color name="bottom_sheet_background">#EEEEEE</color>
-    <color name="bottom_sheet_text_color">@android:color/black</color>
-    <color name="icActive">#FFFFFFFF</color>
-    <color name="icFocused">#DDFFFFFF</color>
-    <color name="icPressed">#AAFFFFFF</color>
+    <!-- 鈦色主色系（保留作為點綴） -->
+    <color name="metalTitaniumGray">#3B3C3F</color>
+    <color name="titaniumBlueGray">#5A6372</color>
+    <color name="silverGray">#A6A9AD</color>
+    <color name="softWhite">#FAFAFA</color>
+    <color name="grayHint">#B0B3B8</color>
+
+    <!-- 額外輔助顏色 -->
+    <color name="accentGreen">#81C784</color>
+    <color name="accentRed">#E57373</color>
+    <color name="accentYellow">#FFEB3B</color>
+
+    <!-- 舊代碼需要的別名 -->
+    <color name="primaryBlue">#5A6372</color> <!-- 實際顏色仍為鈦藍灰 -->
+
+    <!-- 通用（調整為淺色系） -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="bgLightGray">#F5F5F5</color> <!-- ✅ 預設背景：淺灰 -->
+    <color name="textDark">#212121</color>     <!-- ✅ 深字體 -->
+    <color name="textLight">#757575</color>    <!-- ✅ 淺字體 -->
+
+    <!-- 移除系統黑色背景，保留作特殊用途 -->
+    <color name="backgroundDark">#F5F5F5</color> <!-- ❌ 原黑色 → 改為淺灰 -->
+    <color name="backgroundSoftGray">#EEEEEE</color> <!-- ❌ 原深灰 → 改為更亮 -->
+
+    <!-- 其他 -->
+    <color name="titleGray">#333333</color> <!-- 標題文字：深灰 -->
+    <color name="inputStrokeGray">#8C8C8C</color>
+    <color name="metalBackground">#F5F5F5</color> <!-- ❌ 原黑色背景 → 改淺灰 -->
+    <color name="metalCard">#FFFFFF</color>       <!-- 卡片背景 → 白 -->
+    <color name="metalAccent">#5A6372</color>    <!-- 鈦藍灰點綴 -->
+    <color name="textPrimary">#212121</color>    <!-- 主要文字深色 -->
+    <color name="textSecondary">#757575</color>  <!-- 次要文字淺色 -->
+
+    <!-- 新增：MediaPipe/BottomSheet 需要 -->
+    <color name="mp_color_primary">#FF6200EE</color>
+    <color name="bottom_sheet_text_color">#CCFFFFFF</color>
+    <color name="bottom_sheet_background">#B3000000</color>
 </resources>

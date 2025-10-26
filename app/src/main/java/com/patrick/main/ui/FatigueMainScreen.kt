@@ -1,5 +1,6 @@
 package com.patrick.main.ui
 
+import android.content.Intent
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,7 +32,6 @@ fun FatigueMainScreen(
     statusText: String = "持續偵測中…",
     onUserAcknowledged: () -> Unit = {},
     onUserRequestedRest: () -> Unit = {},
-    // 事件可保留（不以它控制對話框開關）
     uiEvent: SharedFlow<Any>? = null,
 
     // 額外數據
@@ -96,11 +97,9 @@ fun FatigueMainScreen(
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        // ✅ 中央加分器的顏色依「分數」決定
                         FatigueScoreIndicator(score = fatigueScore)
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // ✅ 統計文字採用中性色，不再依條件變色
                         DetectionStats(
                             blinkFrequency = blinkFrequency,
                             yawnCount = yawnCount,
@@ -109,6 +108,9 @@ fun FatigueMainScreen(
                             calibrationProgress = calibrationProgress,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
+
+                        // ← 新增：你的頁面入口
+                        ExtraPagesBar()
                     }
                 }
 
@@ -131,6 +133,29 @@ fun FatigueMainScreen(
 }
 
 @Composable
+private fun ExtraPagesBar() {
+    val ctx = LocalContext.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Button(onClick = {
+            ctx.startActivity(Intent(ctx, com.example.drivesafe.HistoryActivity::class.java))
+        }) { Text("歷史") }
+
+        Button(onClick = {
+            ctx.startActivity(Intent(ctx, com.example.drivesafe.ChartActivity::class.java))
+        }) { Text("圖表") }
+
+        Button(onClick = {
+            ctx.startActivity(Intent(ctx, com.example.drivesafe.SettingsActivity::class.java))
+        }) { Text("設定") }
+    }
+}
+
+@Composable
 private fun getStatusTextColor(
     fatigueLevel: FatigueLevel,
     isCalibrating: Boolean,
@@ -142,22 +167,19 @@ private fun getStatusTextColor(
     else -> MaterialTheme.colorScheme.onSurface
 }
 
-/**
- * ✅ 顏色由「分數」決定（0–30 綠、31–60 橙、61–100 紅）
- * 與 FatigueLevel 脫鉤，完全依 score 呈現。
- */
+/** 顏色由「分數」決定（0–30 綠、31–60 橙、61–100 紅） */
 @Composable
 private fun FatigueScoreIndicator(score: Int) {
     val safeScore = score.coerceIn(0, 100)
     val color = when (safeScore) {
-        in 0..30   -> Color(0xFF4CAF50) // 綠
-        in 31..60  -> Color(0xFFFF9800) // 橙
-        else       -> Color(0xFFF44336) // 紅
+        in 0..30 -> Color(0xFF4CAF50)
+        in 31..60 -> Color(0xFFFF9800)
+        else -> Color(0xFFF44336)
     }
     val label = when (safeScore) {
-        in 0..30   -> "正常"
-        in 31..60  -> "輕度疲勞"
-        else       -> "重度疲勞"
+        in 0..30 -> "正常"
+        in 31..60 -> "輕度疲勞"
+        else -> "重度疲勞"
     }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -185,7 +207,6 @@ private fun FatigueScoreIndicator(score: Int) {
     }
 }
 
-/** ✅ 改為中性色顯示，不依條件變色 */
 @Composable
 private fun DetectionStats(
     blinkFrequency: Int,
@@ -312,7 +333,6 @@ private fun FatigueAlertBanner(fatigueLevel: FatigueLevel) {
     }
 }
 
-/** 只負責顯示；關閉邏輯交給 ViewModel */
 @Composable
 private fun LocalFatigueAlertDialog(
     fatigueLevel: FatigueLevel,

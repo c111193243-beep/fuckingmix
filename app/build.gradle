@@ -1,17 +1,6 @@
 /*
  * Copyright 2023 The TensorFlow Authors. All Rights Reserved.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *             http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Licensed under the Apache License, Version 2.0 …
  */
 plugins {
     id 'com.android.application'
@@ -31,13 +20,9 @@ android {
         targetSdk libs.versions.targetSdk.get().toInteger()
         versionCode 1
         versionName "1.0"
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        
-        // 啟用多 dex 支持
+
         multiDexEnabled true
-        
-        // 向量繪圖支持
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -46,11 +31,8 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            
-            // 簽名配置
             signingConfig signingConfigs.debug
         }
-        
         debug {
             minifyEnabled false
             debuggable true
@@ -58,6 +40,7 @@ android {
             versionNameSuffix "-debug"
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -65,36 +48,38 @@ android {
     kotlinOptions {
         jvmTarget = '17'
         freeCompilerArgs += [
-            "-opt-in=kotlin.RequiresOptIn",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
+                "-opt-in=kotlin.RequiresOptIn",
+                "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi"
         ]
     }
     buildFeatures {
         compose true
+        viewBinding true       // ← 新增，給你的 XML 頁面用
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.10"
     }
 }
 
-// import DownloadMPTasks task
 project.ext.ASSET_DIR = projectDir.toString() + '/src/main/assets'
 apply from: 'download_tasks.gradle'
 
 dependencies {
-
     // Room（本地資料庫）
     implementation libs.room.runtime
     kapt libs.room.compiler
     implementation libs.room.ktx
 
-    // 使用版本目錄
+    annotationProcessor "androidx.room:room-compiler:2.6.1"
+
+
+    // 版本目錄 Bundles
     implementation libs.bundles.androidx
     implementation libs.bundles.lifecycle
     implementation libs.bundles.navigation
     implementation libs.bundles.camerax
     implementation libs.bundles.compose
-    
+
     // 單獨依賴
     implementation libs.kotlinx.coroutines.android
     implementation libs.activity.compose
@@ -104,8 +89,8 @@ dependencies {
     implementation libs.mediapipe.tasks.vision
     implementation libs.accompanist.permissions
     implementation libs.startup.runtime
-    
-    // 項目模組
+
+    // 專案模組
     implementation project(':ui-components')
     implementation project(':detection-logic')
     implementation project(':user-alert')
@@ -113,17 +98,24 @@ dependencies {
     implementation project(':camera-input')
     implementation project(':user-settings')
     implementation project(':account-auth')
-    
-    // Hilt 依賴注入
+
+    // Hilt
     implementation libs.hilt.android
     kapt libs.hilt.compiler
-    
-    // 測試依賴
+
+    // —— 你的介面頁面需要的額外依賴（新增）——
+    implementation "androidx.recyclerview:recyclerview:1.3.2"
+    implementation "com.github.PhilJay:MPAndroidChart:v3.1.0"
+    implementation "androidx.work:work-runtime-ktx:2.9.0"
+    implementation "com.squareup.retrofit2:retrofit:2.11.0"
+    implementation "com.squareup.retrofit2:converter-gson:2.11.0"
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+    implementation "com.squareup.okhttp3:logging-interceptor:4.12.0"
+
+    // 測試
     testImplementation libs.bundles.unit.testing
     androidTestImplementation libs.bundles.testing
     androidTestImplementation libs.androidx.compose.ui.test.junit4
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.androidx.compose.ui.test.manifest
-
-    kapt libs.room.compiler   // ← 確保有這行
 }
